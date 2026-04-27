@@ -1,0 +1,144 @@
+{
+  "solution": {
+    "uniqueName": "crd_ClinicalPortfolio",
+    "displayName": "Clinical Portfolio",
+    "publisherPrefix": "crd",
+    "publisherName": "Clinical Education"
+  },
+  "tables": [
+    {
+      "schemaName": "crd_Placement",
+      "logicalName": "crd_placement",
+      "displayName": "Placement",
+      "pluralName": "Placements",
+      "description": "A fixed clinical placement period for one student.",
+      "primaryName": "crd_name",
+      "columns": [
+        { "schemaName": "crd_StudentId", "logicalName": "crd_studentid", "type": "String", "maxLength": 100, "required": true },
+        { "schemaName": "crd_StudentName", "logicalName": "crd_studentname", "type": "String", "maxLength": 200, "required": true },
+        { "schemaName": "crd_SupervisorId", "logicalName": "crd_supervisorid", "type": "String", "maxLength": 100, "required": true },
+        { "schemaName": "crd_SupervisorName", "logicalName": "crd_supervisorname", "type": "String", "maxLength": 200, "required": true },
+        { "schemaName": "crd_StartDate", "logicalName": "crd_startdate", "type": "DateTime", "required": true },
+        { "schemaName": "crd_EndDate", "logicalName": "crd_enddate", "type": "DateTime", "required": true },
+        { "schemaName": "crd_Weeks", "logicalName": "crd_weeks", "type": "Integer", "required": true, "min": 1, "max": 52 }
+      ]
+    },
+    {
+      "schemaName": "crd_Encounter",
+      "logicalName": "crd_encounter",
+      "displayName": "Patient Encounter",
+      "pluralName": "Patient Encounters",
+      "description": "Core learning cycle unit linked to one patient interaction.",
+      "primaryName": "crd_encountertitle",
+      "columns": [
+        { "schemaName": "crd_Placement", "logicalName": "crd_placement", "type": "Lookup", "required": true, "target": "crd_placement" },
+        { "schemaName": "crd_PatientPseudoId", "logicalName": "crd_patientpseudoid", "type": "String", "maxLength": 100, "required": true },
+        { "schemaName": "crd_EncounterDate", "logicalName": "crd_encounterdate", "type": "DateTime", "required": true },
+        {
+          "schemaName": "crd_CycleStatus",
+          "logicalName": "crd_cyclestatus",
+          "type": "Choice",
+          "required": true,
+          "options": [
+            { "label": "Observation Pending", "value": 100000000 },
+            { "label": "Mini-CEX Completed", "value": 100000001 },
+            { "label": "DOPS Completed", "value": 100000002 },
+            { "label": "Mini-CEX and DOPS Completed", "value": 100000003 },
+            { "label": "Self-Assessment Completed", "value": 100000004 },
+            { "label": "Supervisor Feedback Completed", "value": 100000005 },
+            { "label": "Awaiting CREATE Submission", "value": 100000006 },
+            { "label": "Clinical Reasoning Reviewed", "value": 100000007 },
+            { "label": "Cycle Closed", "value": 100000008 }
+          ]
+        },
+        { "schemaName": "crd_IsCreateEligible", "logicalName": "crd_iscreateeligible", "type": "Boolean", "required": true },
+        { "schemaName": "crd_ProgressIndex", "logicalName": "crd_progressindex", "type": "Decimal", "required": false, "precision": 2, "min": 0, "max": 100 }
+      ]
+    },
+    {
+      "schemaName": "crd_ObservationAssessment",
+      "logicalName": "crd_observationassessment",
+      "displayName": "Observation Assessment",
+      "pluralName": "Observation Assessments",
+      "description": "Mini-CEX and DOPS observation ratings for the same encounter.",
+      "primaryName": "crd_assessmentname",
+      "columns": [
+        { "schemaName": "crd_Encounter", "logicalName": "crd_encounter", "type": "Lookup", "required": true, "target": "crd_encounter" },
+        {
+          "schemaName": "crd_AssessmentType",
+          "logicalName": "crd_assessmenttype",
+          "type": "Choice",
+          "required": true,
+          "options": [
+            { "label": "Mini-CEX", "value": 100000000 },
+            { "label": "DOPS", "value": 100000001 }
+          ]
+        },
+        { "schemaName": "crd_HistoryTakingScore", "logicalName": "crd_historytakingscore", "type": "Decimal", "required": false, "precision": 1, "min": 0, "max": 9 },
+        { "schemaName": "crd_ExaminationScore", "logicalName": "crd_examinationscore", "type": "Decimal", "required": false, "precision": 1, "min": 0, "max": 9 },
+        { "schemaName": "crd_CommunicationScore", "logicalName": "crd_communicationscore", "type": "Decimal", "required": false, "precision": 1, "min": 0, "max": 9 },
+        { "schemaName": "crd_ProfessionalismScore", "logicalName": "crd_professionalismscore", "type": "Decimal", "required": false, "precision": 1, "min": 0, "max": 9 },
+        { "schemaName": "crd_NarrativeFeedback", "logicalName": "crd_narrativefeedback", "type": "Memo", "required": false, "maxLength": 4000 }
+      ]
+    },
+    {
+      "schemaName": "crd_SelfAssessment",
+      "logicalName": "crd_selfassessment",
+      "displayName": "Self Assessment",
+      "pluralName": "Self Assessments",
+      "description": "Student reflection immediately after encounter.",
+      "primaryName": "crd_reflectiontitle",
+      "columns": [
+        { "schemaName": "crd_Encounter", "logicalName": "crd_encounter", "type": "Lookup", "required": true, "target": "crd_encounter" },
+        { "schemaName": "crd_Strengths", "logicalName": "crd_strengths", "type": "Memo", "required": true, "maxLength": 4000 },
+        { "schemaName": "crd_AreasForImprovement", "logicalName": "crd_areasforimprovement", "type": "Memo", "required": true, "maxLength": 4000 },
+        { "schemaName": "crd_ConfidenceLevel", "logicalName": "crd_confidencelevel", "type": "Decimal", "required": true, "precision": 1, "min": 0, "max": 10 }
+      ]
+    },
+    {
+      "schemaName": "crd_SupervisorFeedback",
+      "logicalName": "crd_supervisorfeedback",
+      "displayName": "Supervisor Feedback",
+      "pluralName": "Supervisor Feedbacks",
+      "description": "Supervisor quantitative + qualitative feedback loop linked to one encounter.",
+      "primaryName": "crd_feedbacktitle",
+      "columns": [
+        { "schemaName": "crd_Encounter", "logicalName": "crd_encounter", "type": "Lookup", "required": true, "target": "crd_encounter" },
+        { "schemaName": "crd_OverallScore", "logicalName": "crd_overallscore", "type": "Decimal", "required": true, "precision": 1, "min": 0, "max": 10 },
+        { "schemaName": "crd_FeedbackText", "logicalName": "crd_feedbacktext", "type": "Memo", "required": true, "maxLength": 4000 },
+        { "schemaName": "crd_ActionPoints", "logicalName": "crd_actionpoints", "type": "Memo", "required": false, "maxLength": 4000 }
+      ]
+    },
+    {
+      "schemaName": "crd_ClinicalReasoning",
+      "logicalName": "crd_clinicalreasoning",
+      "displayName": "Clinical Reasoning",
+      "pluralName": "Clinical Reasonings",
+      "description": "CREATE-style structured post-encounter reasoning form.",
+      "primaryName": "crd_reasoningtitle",
+      "columns": [
+        { "schemaName": "crd_Encounter", "logicalName": "crd_encounter", "type": "Lookup", "required": true, "target": "crd_encounter" },
+        { "schemaName": "crd_ProblemIdentification", "logicalName": "crd_problemidentification", "type": "Memo", "required": true, "maxLength": 4000 },
+        { "schemaName": "crd_HypothesisGeneration", "logicalName": "crd_hypothesisgeneration", "type": "Memo", "required": true, "maxLength": 4000 },
+        { "schemaName": "crd_DifferentialDiagnosis", "logicalName": "crd_differentialdiagnosis", "type": "Memo", "required": true, "maxLength": 4000 },
+        { "schemaName": "crd_Justification", "logicalName": "crd_justification", "type": "Memo", "required": true, "maxLength": 4000 },
+        { "schemaName": "crd_ManagementPlan", "logicalName": "crd_managementplan", "type": "Memo", "required": true, "maxLength": 4000 }
+      ]
+    },
+    {
+      "schemaName": "crd_ReasoningRubricScore",
+      "logicalName": "crd_reasoningrubricscore",
+      "displayName": "Reasoning Rubric Score",
+      "pluralName": "Reasoning Rubric Scores",
+      "description": "Supervisor rubric scoring for clinical reasoning responses.",
+      "primaryName": "crd_rubricscoretitle",
+      "columns": [
+        { "schemaName": "crd_ClinicalReasoning", "logicalName": "crd_clinicalreasoning", "type": "Lookup", "required": true, "target": "crd_clinicalreasoning" },
+        { "schemaName": "crd_DataInterpretation", "logicalName": "crd_datainterpretation", "type": "Decimal", "required": true, "precision": 1, "min": 0, "max": 4 },
+        { "schemaName": "crd_DiagnosticAccuracy", "logicalName": "crd_diagnosticaccuracy", "type": "Decimal", "required": true, "precision": 1, "min": 0, "max": 4 },
+        { "schemaName": "crd_ManagementJustification", "logicalName": "crd_managementjustification", "type": "Decimal", "required": true, "precision": 1, "min": 0, "max": 4 },
+        { "schemaName": "crd_TargetedFeedback", "logicalName": "crd_targetedfeedback", "type": "Memo", "required": true, "maxLength": 4000 }
+      ]
+    }
+  ]
+}
